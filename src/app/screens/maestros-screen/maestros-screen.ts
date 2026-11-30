@@ -8,10 +8,11 @@ import { AuthService } from '../../services/auth-service';
 import { MaestrosService } from '../../services/maestros-service';
 import { NotificationService } from '../../services/tools/notification-service';
 import { MaestroApi } from '../../interfaces/usuarios.interfaces';
+import { MatSort } from '@angular/material/sort';
 
 @Component({
   selector: 'app-maestros-screen',
-  imports: [...SHARED_IMPORTS, PageHeader],
+  imports: [...SHARED_IMPORTS, PageHeader, MatSort],
   templateUrl: './maestros-screen.html',
   styleUrl: './maestros-screen.scss',
 })
@@ -28,6 +29,7 @@ export class MaestrosScreen implements OnInit {
   public displayedColumns: string[] = [
     'id_trabajador',
     'nombre',
+    'apellidos',
     'email',
     'fecha_nacimiento',
     'telefono',
@@ -47,7 +49,36 @@ export class MaestrosScreen implements OnInit {
     }
   }
 
+  public filtro: string = '';
+
+  // Igual que el paginador: la tabla está dentro de un @if, por eso el ordenamiento se asigna cuando aparece
+  @ViewChild(MatSort) set sort(sort: MatSort | undefined) {
+    if (sort) {
+      this.dataSource.sort = sort;
+    }
+  }
+
   ngOnInit(): void {
+    // Configuración del ordenamiento y filtrado de la tabla
+    this.dataSource.sortingDataAccessor = (item: MaestroApi, columna: string) => {
+      switch (columna) {
+        case 'id_trabajador':
+          return Number(item.id_trabajador);
+        case 'nombre':
+          return item.user.first_name.toLowerCase();
+        case 'apellidos':
+          return item.user.last_name.toLowerCase();
+        default:
+          return (item as any)[columna];
+      }
+    };
+
+    // Configuración del filtrado: se busca en id_trabajador, nombre, apellidos y correo electrónico      
+    this.dataSource.filterPredicate = (item: MaestroApi, filtro: string) => {
+      const texto = `${item.id_trabajador} ${item.user.first_name} ${item.user.last_name} ${item.user.email}`.toLowerCase();
+      return texto.includes(filtro);
+    };
+
     this.name_user = this.authService.getUserCompleteName();
     this.rol = this.authService.getUserRole();
     this.obtenerMaestros();
@@ -81,5 +112,17 @@ export class MaestrosScreen implements OnInit {
 
   public delete(idMaestro: number, idUsuario: number): void {
     // Pendiente: confirmar y llamar al servicio de eliminación
+  }
+
+  // Se ejecuta con cada tecla escrita en el campo de búsqueda
+  public applyFilter(event: Event): void {
+    const valor = (event.target as HTMLInputElement).value;
+    this.filtro = valor.trim();
+    this.dataSource.filter = this.filtro.toLowerCase();
+
+    // Al filtrar se regresa a la primera página para no quedar en una página vacía
+    if (this.dataSource.paginator) {
+      this.dataSource.paginator.firstPage();
+    }
   }
 }

@@ -1,11 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { ErrorsService } from './tools/errors-service';
 import { ValidatorService } from './tools/validator-service';
-import { DatosAlumno } from '../interfaces/usuarios.interfaces';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth-service';
 import { environment } from '../../environments/environment';
+import { AlumnoApi, DatosAlumno } from '../interfaces/usuarios.interfaces';
 
 @Injectable({ providedIn: 'root' })
 export class AlumnosService {
@@ -118,5 +118,9 @@ export class AlumnosService {
     }
 
     return error;
+  }
+
+  public obtenerListaAlumnos(): Observable<AlumnoApi[]> {
+    return this.http.get<AlumnoApi[]>(`${environment.url_api}/lista-alumnos/`);
   }
 }

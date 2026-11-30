@@ -39,6 +39,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
    ngx-mask (inputs de código)
    ========================= */
 import { NgxMaskDirective, NgxMaskPipe } from 'ngx-mask';
+import { MatSortModule } from '@angular/material/sort';
 
 /**
  * SHARED_IMPORTS
@@ -71,6 +72,7 @@ export const SHARED_IMPORTS = [
   MatNativeDateModule,
   MatTableModule,
   MatPaginatorModule,
+  MatSortModule,
 
 
   /* Third-party */
