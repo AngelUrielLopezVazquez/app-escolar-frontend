@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { SHARED_IMPORTS } from '../../shared/shared.imports';
@@ -28,6 +29,7 @@ export class AlumnosScreen implements OnInit {
   public displayedColumns: string[] = [
     'matricula',
     'nombre',
+    'apellidos',
     'email',
     'fecha_nacimiento',
     'curp',
@@ -48,7 +50,37 @@ export class AlumnosScreen implements OnInit {
     }
   }
 
+  // Texto actual del filtro (se usa en el mensaje de "sin coincidencias")
+  public filtro: string = '';
+
+  // Igual que el paginador: la tabla está dentro de un @if, por eso el ordenamiento se asigna cuando aparece
+  @ViewChild(MatSort) set sort(sort: MatSort | undefined) {
+    if (sort) {
+      this.dataSource.sort = sort;
+    }
+  }
+
   ngOnInit(): void {
+    // Ordenamiento: nombre y apellidos están dentro de "user", por eso se define cómo leerlos
+    this.dataSource.sortingDataAccessor = (item: AlumnoApi, columna: string) => {
+      switch (columna) {
+        case 'matricula':
+          return Number(item.matricula);
+        case 'nombre':
+          return item.user.first_name.toLowerCase();
+        case 'apellidos':
+          return item.user.last_name.toLowerCase();
+        default:
+          return (item as any)[columna];
+      }
+    };
+
+    // Filtro: busca por nombre, apellidos, id y correo (el filtro por defecto no lee los datos de "user")
+    this.dataSource.filterPredicate = (item: AlumnoApi, filtro: string) => {
+      const texto = `${item.matricula} ${item.user.first_name} ${item.user.last_name} ${item.user.email}`.toLowerCase();
+      return texto.includes(filtro);
+    };
+
     this.name_user = this.authService.getUserCompleteName();
     this.rol = this.authService.getUserRole();
     this.obtenerAlumnos();
@@ -82,5 +114,17 @@ export class AlumnosScreen implements OnInit {
 
   public delete(idAlumno: number, idUsuario: number): void {
     // Pendiente: confirmar y llamar al servicio de eliminación
+  }
+
+  // Se ejecuta con cada tecla escrita en el campo de búsqueda
+  public applyFilter(event: Event): void {
+    const valor = (event.target as HTMLInputElement).value;
+    this.filtro = valor.trim();
+    this.dataSource.filter = this.filtro.toLowerCase();
+
+    // Al filtrar se regresa a la primera página para no quedar en una página vacía
+    if (this.dataSource.paginator) {
+      this.dataSource.paginator.firstPage();
+    }
   }
 }

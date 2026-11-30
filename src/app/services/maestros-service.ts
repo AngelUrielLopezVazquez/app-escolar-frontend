@@ -1,11 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { ErrorsService } from './tools/errors-service';
 import { ValidatorService } from './tools/validator-service';
-import { DatosMaestro } from '../interfaces/usuarios.interfaces';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth-service';
 import { environment } from '../../environments/environment';
+import { DatosMaestro, MaestroApi } from '../interfaces/usuarios.interfaces';
 
 @Injectable({ providedIn: 'root' })
 export class MaestrosService {
@@ -110,5 +110,9 @@ export class MaestrosService {
     }
 
     return error;
+  }
+
+  public obtenerListaMaestros(): Observable<MaestroApi[]> {
+    return this.http.get<MaestroApi[]>(`${environment.url_api}/lista-maestros/`);
   }
 }

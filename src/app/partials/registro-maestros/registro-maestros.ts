@@ -124,6 +124,7 @@ export class RegistroMaestros implements OnInit {
       ...this.maestro,
       id_trabajador: Number(this.maestro.id_trabajador),
       fecha_nacimiento: this.formatearFecha(this.maestro.fecha_nacimiento),
+      materias_array: this.maestro.materias_json,
     };
 
     // Petición POST al backend para registrar al maestro

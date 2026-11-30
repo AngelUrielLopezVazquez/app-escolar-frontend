@@ -3,9 +3,9 @@ import { inject, Injectable } from '@angular/core';
 import { AuthService } from './auth-service';
 import { ErrorsService } from './tools/errors-service';
 import { ValidatorService } from './tools/validator-service';
-import { DatosAdministrador } from '../interfaces/usuarios.interfaces';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { AdministradorApi, DatosAdministrador } from '../interfaces/usuarios.interfaces';
 
 @Injectable({
   providedIn: 'root',
@@ -108,5 +108,9 @@ export class AdministradoresService {
 
     //Return JSON con los errores encontrados, si no hay errores el JSON estará vacío
     return error;
+  }
+
+  public obtenerListaAdmins(): Observable<AdministradorApi[]> {
+    return this.http.get<AdministradorApi[]>(`${environment.url_api}/lista-admins/`);
   }
 }
