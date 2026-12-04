@@ -23,6 +23,7 @@ import {MatCardModule} from '@angular/material/card';
 //Modulos importantes para las tablas
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatSortModule } from '@angular/material/sort';
 
 //Se agrego estas dos modulos para el picker
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -39,7 +40,6 @@ import { MatSidenavModule } from '@angular/material/sidenav';
    ngx-mask (inputs de código)
    ========================= */
 import { NgxMaskDirective, NgxMaskPipe } from 'ngx-mask';
-import { MatSortModule } from '@angular/material/sort';
 
 /**
  * SHARED_IMPORTS

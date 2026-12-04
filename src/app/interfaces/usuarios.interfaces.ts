@@ -1,63 +1,7 @@
 // Creamos estas interfaces para mantener más limpio el codigo
 // Tambien para dividirlo por tipo de usuario
 // La ventaja es que se pueden importar y ya no se ven tan largas las clases de los servicios
-
-// =====================================================
-// Interfaces propias (formularios de registro)
-// =====================================================
-
-//Interfaz datos de usuario de administrador
-export interface DatosAdministrador {
-  rol: string;
-  clave_admin: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  password: string;
-  confirmar_password: string;
-  telefono: string;
-  rfc: string;
-  edad: number;
-  ocupacion: string;
-}
-
-// Interfaz datos de usuario de maestro
-export interface DatosMaestro {
-  rol: string;
-  id_trabajador: number;
-  first_name: string;
-  last_name: string;
-  email: string;
-  password: string;
-  confirmar_password: string;
-  fecha_nacimiento: any;
-  telefono: string;
-  rfc: string;
-  cubiculo: string;
-  area_investigacion: string;
-  materias_json: string[];
-}
-
-// Interfaz datos de usuario de alumno
-export interface DatosAlumno {
-  rol: string;
-  matricula: number;
-  first_name: string;
-  last_name: string;
-  email: string;
-  password: string;
-  confirmar_password: string;
-  fecha_nacimiento: any;
-  curp: string;
-  rfc: string;
-  edad: number;
-  telefono: string;
-  ocupacion: string;
-}
-
-// =====================================================
-// Interfaces del repositorio del profesor
-// =====================================================
+//No se saturan de código y se pueden mantener más organizadas las clases de los servicios
 
 // Campos de los formularios que pueden mostrar un mensaje de error
 export type CampoFormulario =
@@ -129,6 +73,7 @@ export interface AlumnoApi {
 
 // Modelo del formulario de registro de alumnos
 export interface RegistroAlumno {
+  id?: number;
   rol: string;
   matricula: string;
   first_name: string;
@@ -144,8 +89,12 @@ export interface RegistroAlumno {
   ocupacion: string;
 }
 
+// Alumno tal como se envía al backend: la fecha de nacimiento viaja como texto YYYY-MM-DD
+export type DatosEnvioAlumno = Omit<RegistroAlumno, 'fecha_nacimiento'> & { fecha_nacimiento: string };
+
 // Modelo del formulario de registro de maestros
 export interface RegistroMaestro {
+  id?: number;
   rol: string;
   id_trabajador: string;
   first_name: string;
@@ -159,4 +108,71 @@ export interface RegistroMaestro {
   cubiculo: string;
   area_investigacion: string;
   materias_array: string[];
+}
+
+// Maestro tal como se envía al backend: la fecha de nacimiento viaja como texto YYYY-MM-DD
+export type DatosEnvioMaestro = Omit<RegistroMaestro, 'fecha_nacimiento'> & { fecha_nacimiento: string };
+
+//Interfaz datos de usuario de administrador
+export interface DatosAdministrador {
+  id?: number;
+  rol: string;
+  clave_admin: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  password: string;
+  confirmar_password: string;
+  telefono: string;
+  rfc: string;
+  edad: number;
+  ocupacion: string;
+}
+// Interfaz datos de usuario de maestro
+export interface DatosMaestro {
+  id: number;
+  id_trabajador: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  fecha_nacimiento: string;
+  telefono: string;
+  rfc: string;
+  cubiculo: string;
+  area_investigacion: string;
+}
+
+// Interfaz datos de usuario de alumno
+export interface DatosAlumno {
+  id: number;
+  matricula: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  fecha_nacimiento: string;
+  curp: string;
+  rfc: string;
+  edad: number;
+  telefono: string;
+  ocupacion: string;
+}
+
+
+
+// Elemento de una gráfica: etiqueta (eje X o sector) y su total
+export interface DatoGrafica {
+  etiqueta: string;
+  total: number;
+}
+
+// Respuesta de /estadisticas/ con los datos agregados de las gráficas
+export interface EstadisticasApi {
+  usuarios_por_rol: {
+    administradores: number;
+    maestros: number;
+    alumnos: number;
+  };
+  materias_mas_impartidas: DatoGrafica[];
+  maestros_por_area: DatoGrafica[];
+  alumnos_por_edad: DatoGrafica[];
 }

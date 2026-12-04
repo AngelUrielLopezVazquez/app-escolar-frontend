@@ -1,18 +1,20 @@
 import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { SHARED_IMPORTS } from '../../shared/shared.imports';
 import { PageHeader } from '../../partials/page-header/page-header';
+import { EliminarUsuarioModal, DatosModalEliminar } from '../../modals/eliminar-usuario-modal/eliminar-usuario-modal';
 import { AuthService } from '../../services/auth-service';
 import { MaestrosService } from '../../services/maestros-service';
 import { NotificationService } from '../../services/tools/notification-service';
 import { MaestroApi } from '../../interfaces/usuarios.interfaces';
-import { MatSort } from '@angular/material/sort';
 
 @Component({
   selector: 'app-maestros-screen',
-  imports: [...SHARED_IMPORTS, PageHeader, MatSort],
+  imports: [...SHARED_IMPORTS, PageHeader],
   templateUrl: './maestros-screen.html',
   styleUrl: './maestros-screen.scss',
 })
@@ -21,6 +23,7 @@ export class MaestrosScreen implements OnInit {
   private maestrosService = inject(MaestrosService);
   private notificationService = inject(NotificationService);
   private router = inject(Router);
+  private dialog = inject(MatDialog);
 
   public name_user: string = '';
   public rol: string = '';
@@ -49,6 +52,7 @@ export class MaestrosScreen implements OnInit {
     }
   }
 
+  // Texto actual del filtro (se usa en el mensaje de "sin coincidencias")
   public filtro: string = '';
 
   // Igual que el paginador: la tabla está dentro de un @if, por eso el ordenamiento se asigna cuando aparece
@@ -59,7 +63,7 @@ export class MaestrosScreen implements OnInit {
   }
 
   ngOnInit(): void {
-    // Configuración del ordenamiento y filtrado de la tabla
+    // Ordenamiento: nombre y apellidos están dentro de "user", por eso se define cómo leerlos
     this.dataSource.sortingDataAccessor = (item: MaestroApi, columna: string) => {
       switch (columna) {
         case 'id_trabajador':
@@ -73,11 +77,12 @@ export class MaestrosScreen implements OnInit {
       }
     };
 
-    // Configuración del filtrado: se busca en id_trabajador, nombre, apellidos y correo electrónico      
+    // Filtro: busca por nombre, apellidos, id y correo (el filtro por defecto no lee los datos de "user")
     this.dataSource.filterPredicate = (item: MaestroApi, filtro: string) => {
       const texto = `${item.id_trabajador} ${item.user.first_name} ${item.user.last_name} ${item.user.email}`.toLowerCase();
       return texto.includes(filtro);
     };
+
 
     this.name_user = this.authService.getUserCompleteName();
     this.rol = this.authService.getUserRole();
@@ -110,8 +115,38 @@ export class MaestrosScreen implements OnInit {
     }
   }
 
-  public delete(idMaestro: number, idUsuario: number): void {
-    // Pendiente: confirmar y llamar al servicio de eliminación
+  // Abre el modal de confirmación; el modal es quien borra al maestro (DELETE)
+  public delete(idMaestro: number, idUsuario: number, nombre: string): void {
+    const esPropioRegistro = idUsuario === Number(this.authService.getUserId());
+
+    // El administrador puede eliminar a cualquier maestro; un maestro solo su propio registro
+    if (this.rol !== 'administrador' && !(this.rol === 'maestro' && esPropioRegistro)) {
+      this.notificationService.error('No tienes permisos para eliminar este maestro');
+      return;
+    }
+
+    this.dialog.open<EliminarUsuarioModal, DatosModalEliminar, boolean>(EliminarUsuarioModal, {
+      data: { id: idMaestro, rol: 'maestro', nombre },
+      panelClass: 'modal-eliminar',
+      width: '420px',
+      maxWidth: '92vw',
+      autoFocus: 'dialog',
+    }).afterClosed().subscribe((eliminado) => {
+      if (!eliminado) {
+        return;
+      }
+
+      // Si el maestro eliminó su propia cuenta, su sesión ya no es válida
+      if (esPropioRegistro) {
+        this.authService.destroyUser();
+        this.notificationService.success('Tu cuenta fue eliminada correctamente');
+        this.router.navigate(['/login']);
+        return;
+      }
+
+      this.notificationService.success('Maestro eliminado correctamente');
+      this.obtenerMaestros();
+    });
   }
 
   // Se ejecuta con cada tecla escrita en el campo de búsqueda
